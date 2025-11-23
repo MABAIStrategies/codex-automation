@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #2b1b0e;
+  background-color: #f6e7c1;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.book-surface {
+  background: radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.1), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(43, 27, 14, 0.07), transparent 50%),
+    #f6e7c1;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.15), 0 18px 35px rgba(0, 0, 0, 0.25);
+}
+
+.page-frame {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0)),
+    url('https://images.unsplash.com/photo-1523419400524-1f785ab2ca4c?auto=format&fit=crop&w=1200&q=60');
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.button-cta {
+  @apply px-5 py-3 rounded-md font-semibold bg-gold text-ink shadow-lg hover:scale-[1.02] transition-transform focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gold;
+}
+
+.card-glow {
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.2), 0 12px 24px rgba(0, 0, 0, 0.18);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
