@@ -2,13 +2,29 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { automationJourneyConfig } from '../automationJourneyConfig';
 import { motion } from 'framer-motion';
+import { useJourney } from '../context/JourneyContext';
 
 const TitleMap = () => {
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activePreviewId, setActivePreviewId] = useState<string>(automationJourneyConfig.chapters[0]?.id ?? '');
+  const { dispatch } = useJourney();
+  const previewChapter = automationJourneyConfig.chapters.find((c) => c.id === activePreviewId);
 
   const handleConfirm = () => {
     if (selectedId) {
+      const chapter = automationJourneyConfig.chapters.find((c) => c.id === selectedId);
+      dispatch({
+        type: 'LOG_EVENT',
+        event: {
+          id: `${Date.now()}-${selectedId}`,
+          title: 'Chapter selected',
+          detail: chapter ? chapter.title : selectedId,
+          timestamp: new Date().toISOString(),
+          kind: 'navigation',
+          chapterId: selectedId,
+        },
+      });
       navigate(`/chapter/${selectedId}`);
     }
   };
@@ -44,12 +60,21 @@ const TitleMap = () => {
                       cx={x}
                       cy={y}
                       r={32}
-                      className="cursor-pointer"
+                      className="cursor-pointer focus:outline-none"
                       fill="url(#glow)"
                       stroke="#b1822c"
                       strokeWidth={2}
                       whileHover={{ scale: 1.05 }}
                       onClick={() => setSelectedId(chapter.id)}
+                      onMouseEnter={() => setActivePreviewId(chapter.id)}
+                      onFocus={() => setActivePreviewId(chapter.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          setSelectedId(chapter.id);
+                        }
+                      }}
+                      tabIndex={0}
                     />
                     <text
                       x={x}
@@ -64,6 +89,18 @@ const TitleMap = () => {
                 );
               })}
             </svg>
+          </div>
+          <div className="flex-1 bg-white/80 border border-amber-200 rounded-lg p-4 space-y-2 shadow-sm" aria-live="polite">
+            <p className="text-sm uppercase tracking-[0.16em] text-amber-800">Mini demo</p>
+            <div className="space-y-1">
+              <p className="font-semibold text-lg">{previewChapter?.title}</p>
+              <p className="text-sm text-ink/70">{previewChapter?.preview?.headline}</p>
+              <p className="text-sm text-ink/70">{previewChapter?.preview?.detail}</p>
+              <div className="text-xs bg-amber-100 border border-amber-200 rounded-md px-3 py-2 inline-flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-gold" aria-hidden />
+                {previewChapter?.preview?.miniDemo ?? 'Preview coming soon'}
+              </div>
+            </div>
           </div>
         </div>
 

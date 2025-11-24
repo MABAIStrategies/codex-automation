@@ -12,6 +12,27 @@ const ExecutiveSummaryROI = () => {
 
   const annualValue = useMemo(() => calculateAnnualValue(state.roiInputs), [state.roiInputs]);
   const lastChapterId = automationJourneyConfig.chapters[automationJourneyConfig.chapters.length - 1]?.id;
+  const applyPlaybook = (playbookId: string) => {
+    const preset = automationJourneyConfig.playbooks.find((p) => p.id === playbookId);
+    if (!preset) return;
+    dispatch({ type: 'SET_ROI_INPUTS', values: preset.roiInputs });
+    if (preset.packageTier) {
+      const pkg = automationJourneyConfig.packages.find((p) => p.tier === preset.packageTier);
+      if (pkg) {
+        dispatch({ type: 'SELECT_PACKAGE', packageConfig: pkg });
+      }
+    }
+    dispatch({
+      type: 'LOG_EVENT',
+      event: {
+        id: `${Date.now()}-${playbookId}`,
+        title: 'Scenario playbook applied',
+        detail: preset.name,
+        timestamp: new Date().toISOString(),
+        kind: 'roi',
+      },
+    });
+  };
   const roiPresets: { label: string; values: Record<string, number>; helper: string }[] = [
     { label: 'Conservative', values: { avgHourlyCost: 55, hoursSavedPerWeek: 6, automationUptakeRate: 60 }, helper: 'Lower adoption, early proof of value' },
     { label: 'Balanced', values: { avgHourlyCost: 75, hoursSavedPerWeek: 10, automationUptakeRate: 75 }, helper: 'Typical mid-market rollout' },
@@ -44,6 +65,20 @@ const ExecutiveSummaryROI = () => {
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-4">
           <h3 className="text-xl font-semibold">ROI calculator</h3>
+          <div className="space-y-2" aria-label="Scenario playbooks">
+            <p className="text-sm text-ink/70">Playbooks</p>
+            <div className="flex flex-wrap gap-2">
+              {automationJourneyConfig.playbooks.map((playbook) => (
+                <button
+                  key={playbook.id}
+                  className="px-3 py-2 rounded-md border border-amber-300 bg-white/80 hover:bg-amber-100 text-sm"
+                  onClick={() => applyPlaybook(playbook.id)}
+                >
+                  {playbook.name}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex flex-wrap gap-2" aria-label="ROI presets">
             {roiPresets.map((preset) => (
               <button
@@ -94,7 +129,19 @@ const ExecutiveSummaryROI = () => {
               return (
                 <button
                   key={pkg.tier}
-                  onClick={() => dispatch({ type: 'SELECT_PACKAGE', packageConfig: pkg })}
+                  onClick={() => {
+                    dispatch({ type: 'SELECT_PACKAGE', packageConfig: pkg });
+                    dispatch({
+                      type: 'LOG_EVENT',
+                      event: {
+                        id: `${Date.now()}-${pkg.tier}`,
+                        title: 'Package selected',
+                        detail: `${pkg.tier} at $${pkg.priceUSD.toLocaleString()}`,
+                        timestamp: new Date().toISOString(),
+                        kind: 'package',
+                      },
+                    });
+                  }}
                   className={`text-left rounded-lg border p-3 shadow-sm transition ${isSelected ? 'border-gold bg-amber-100' : 'border-amber-200 hover:border-amber-300'}`}
                 >
                   <div className="flex items-center justify-between">
@@ -138,7 +185,7 @@ const ExecutiveSummaryROI = () => {
       <div className="flex items-center justify-between pt-4">
         <button
           className="px-4 py-2 rounded-md border border-amber-300 hover:bg-amber-100"
-          onClick={() => navigate(`/chapter/${lastChapterId}`)}
+          onClick={() => navigate(lastChapterId ? `/chapter/${lastChapterId}` : '/map')}
         >
           Previous
         </button>

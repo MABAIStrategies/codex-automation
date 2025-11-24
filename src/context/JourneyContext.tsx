@@ -17,6 +17,16 @@ export type JourneyState = {
   roiInputs: Record<string, number>;
   currentChapterIndex: number;
   selectedPackage?: PackageConfig;
+  missionLog: JourneyEvent[];
+};
+
+export type JourneyEvent = {
+  id: string;
+  title: string;
+  detail: string;
+  timestamp: string;
+  chapterId?: string;
+  kind: 'navigation' | 'cart' | 'roi' | 'package' | 'note';
 };
 
 const defaultRoiInputs = automationJourneyConfig.roi.sliders.reduce<Record<string, number>>((acc, slider) => {
@@ -30,6 +40,7 @@ const initialState: JourneyState = {
   roiInputs: defaultRoiInputs,
   currentChapterIndex: 0,
   selectedPackage: undefined,
+  missionLog: [],
 };
 
 export type JourneyAction =
@@ -38,7 +49,8 @@ export type JourneyAction =
   | { type: 'SET_CHAPTER_INDEX'; index: number }
   | { type: 'SET_ROI_INPUT'; sliderId: string; value: number }
   | { type: 'SET_ROI_INPUTS'; values: Record<string, number> }
-  | { type: 'SELECT_PACKAGE'; packageConfig: PackageConfig };
+  | { type: 'SELECT_PACKAGE'; packageConfig: PackageConfig }
+  | { type: 'LOG_EVENT'; event: JourneyEvent };
 
 function journeyReducer(state: JourneyState, action: JourneyAction): JourneyState {
   switch (action.type) {
@@ -71,6 +83,10 @@ function journeyReducer(state: JourneyState, action: JourneyAction): JourneyStat
       return { ...state, roiInputs: { ...state.roiInputs, ...action.values } };
     case 'SELECT_PACKAGE':
       return { ...state, selectedPackage: action.packageConfig };
+    case 'LOG_EVENT': {
+      const nextLog = [...state.missionLog, action.event].slice(-50);
+      return { ...state, missionLog: nextLog };
+    }
     default:
       return state;
   }

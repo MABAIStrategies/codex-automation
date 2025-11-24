@@ -86,7 +86,20 @@ const ChapterPage = () => {
             </button>
             <button
               className="button-cta"
-              onClick={() => dispatch({ type: 'ADD_CHAPTER', chapter })}
+              onClick={() => {
+                dispatch({ type: 'ADD_CHAPTER', chapter });
+                dispatch({
+                  type: 'LOG_EVENT',
+                  event: {
+                    id: `${Date.now()}-${chapter.id}-cart`,
+                    title: 'Added to cart',
+                    detail: chapter.title,
+                    timestamp: new Date().toISOString(),
+                    chapterId: chapter.id,
+                    kind: 'cart',
+                  },
+                });
+              }}
             >
               Add to cart
             </button>
